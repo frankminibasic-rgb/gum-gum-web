@@ -89,6 +89,43 @@ body {
 	text-align: center;
 	z-index: 1;
 }
+
+#rotate-overlay {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	background: #1c1a1c;
+	color: #f5efe6;
+	font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	text-align: center;
+	padding: 2rem;
+	gap: 0.75rem;
+	user-select: none;
+}
+
+#rotate-overlay .rotate-icon {
+	font-size: 3.5rem;
+	animation: tilt-landscape 1.8s ease-in-out infinite;
+}
+
+@keyframes tilt-landscape {
+	0%, 25% { transform: rotate(0deg); }
+	60%, 100% { transform: rotate(-90deg); }
+}
+
+@media (orientation: portrait) {
+	#rotate-overlay {
+		display: flex;
+	}
+	#canvas, #status {
+		visibility: hidden !important;
+		pointer-events: none !important;
+	}
+}
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -108,6 +145,24 @@ body {
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
+
+		<div id="rotate-overlay" aria-live="polite">
+			<div class="rotate-icon">📱</div>
+			<div style="font-size: 1.35rem; font-weight: 700;">กรุณาหมุนหน้าจอเป็นแนวนอน</div>
+			<div style="font-size: 0.95rem; opacity: 0.8;">เกมนี้รองรับการเล่นในแนวนอนเท่านั้น (Landscape Only)</div>
+		</div>
+
+		<script>
+(function () {
+	const tryLock = () => {
+		if (screen.orientation && screen.orientation.lock) {
+			screen.orientation.lock('landscape').catch(() => {});
+		}
+	};
+	tryLock();
+	window.addEventListener('pointerdown', tryLock, { passive: true });
+}());
+		</script>
 
 		<script src="index.js"></script>
 		<script>
