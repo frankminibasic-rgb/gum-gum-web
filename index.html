@@ -126,6 +126,39 @@ body {
 		pointer-events: none !important;
 	}
 }
+
+body.is-portrait #rotate-overlay {
+	display: flex;
+}
+body.is-portrait #canvas,
+body.is-portrait #status {
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+
+#force-landscape-btn {
+	margin-top: 0.75rem;
+	padding: 0.85rem 1.5rem;
+	font-size: 1rem;
+	font-weight: 700;
+	color: #1c1a1c;
+	background: #f6c453;
+	border: none;
+	border-radius: 999px;
+	cursor: pointer;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+#force-landscape-btn:active {
+	transform: scale(0.97);
+}
+
+#rotate-hint {
+	font-size: 0.85rem;
+	opacity: 0.75;
+	max-width: 22rem;
+	line-height: 1.45;
+}
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -149,18 +182,51 @@ body {
 		<div id="rotate-overlay" aria-live="polite">
 			<div class="rotate-icon">📱</div>
 			<div style="font-size: 1.35rem; font-weight: 700;">กรุณาหมุนหน้าจอเป็นแนวนอน</div>
-			<div style="font-size: 0.95rem; opacity: 0.8;">เกมนี้รองรับการเล่นในแนวนอนเท่านั้น (Landscape Only)</div>
+			<div style="font-size: 0.95rem; opacity: 0.85;">เกมนี้รองรับเฉพาะแนวนอนเท่านั้น (Landscape Only)</div>
+			<button id="force-landscape-btn" type="button">กดเพื่อเปิดแนวนอนเต็มจอ</button>
+			<div id="rotate-hint"></div>
 		</div>
 
 		<script>
 (function () {
-	const tryLock = () => {
-		if (screen.orientation && screen.orientation.lock) {
-			screen.orientation.lock('landscape').catch(() => {});
+	const hint = document.getElementById('rotate-hint');
+	const btn = document.getElementById('force-landscape-btn');
+
+	function syncOrientationClass() {
+		const isPortrait = window.innerHeight > window.innerWidth;
+		document.body.classList.toggle('is-portrait', isPortrait);
+	}
+	syncOrientationClass();
+	window.addEventListener('resize', syncOrientationClass);
+	window.addEventListener('orientationchange', syncOrientationClass);
+
+	async function enterLandscapeFullscreen() {
+		try {
+			const el = document.documentElement;
+			if (!document.fullscreenElement) {
+				if (el.requestFullscreen) {
+					await el.requestFullscreen();
+				} else if (el.webkitRequestFullscreen) {
+					await el.webkitRequestFullscreen();
+				}
+			}
+			if (screen.orientation && screen.orientation.lock) {
+				await screen.orientation.lock('landscape');
+			}
+			syncOrientationClass();
+			if (window.innerHeight > window.innerWidth && hint) {
+				hint.textContent = 'เบราว์เซอร์นี้ไม่รองรับการหมุนจออัตโนมัติ กรุณาปลดล็อกการหมุนจอแล้วเอียงเครื่องเป็นแนวนอนครับ';
+			}
+		} catch (err) {
+			if (hint) {
+				hint.textContent = 'กรุณาปลดล็อกการหมุนจอ (Auto-Rotate) แล้วเอียงมือถือเป็นแนวนอนครับ';
+			}
 		}
-	};
-	tryLock();
-	window.addEventListener('pointerdown', tryLock, { passive: true });
+	}
+
+	if (btn) {
+		btn.addEventListener('click', enterLandscapeFullscreen);
+	}
 }());
 		</script>
 
