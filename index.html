@@ -89,80 +89,10 @@ body {
 	text-align: center;
 	z-index: 1;
 }
-
-#rotate-overlay {
-	display: none;
-	position: fixed;
-	inset: 0;
-	z-index: 9999;
-	background: #1c1a1c;
-	color: #f5efe6;
-	font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	text-align: center;
-	padding: 2rem;
-	gap: 0.75rem;
-	user-select: none;
-}
-
-#rotate-overlay .rotate-icon {
-	font-size: 3.5rem;
-	animation: tilt-landscape 1.8s ease-in-out infinite;
-}
-
-@keyframes tilt-landscape {
-	0%, 25% { transform: rotate(0deg); }
-	60%, 100% { transform: rotate(-90deg); }
-}
-
-@media (orientation: portrait) {
-	#rotate-overlay {
-		display: flex;
-	}
-	#canvas, #status {
-		visibility: hidden !important;
-		pointer-events: none !important;
-	}
-}
-
-body.is-portrait #rotate-overlay {
-	display: flex;
-}
-body.is-portrait #canvas,
-body.is-portrait #status {
-	visibility: hidden !important;
-	pointer-events: none !important;
-}
-
-#force-landscape-btn {
-	margin-top: 0.75rem;
-	padding: 0.85rem 1.5rem;
-	font-size: 1rem;
-	font-weight: 700;
-	color: #1c1a1c;
-	background: #f6c453;
-	border: none;
-	border-radius: 999px;
-	cursor: pointer;
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-}
-
-#force-landscape-btn:active {
-	transform: scale(0.97);
-}
-
-#rotate-hint {
-	font-size: 0.85rem;
-	opacity: 0.75;
-	max-width: 22rem;
-	line-height: 1.45;
-}
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
+<style>#rotate-overlay{display:none;position:fixed;inset:0;z-index:9999;background:#1c1a1c;color:#f5efe6;font-family:system-ui,-apple-system,sans-serif;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem;gap:.75rem;user-select:none}@media (orientation:portrait){#rotate-overlay{display:flex}#canvas,#status{visibility:hidden!important;pointer-events:none!important}}body.is-portrait #rotate-overlay{display:flex}body.is-portrait #canvas,body.is-portrait #status{visibility:hidden!important;pointer-events:none!important}#force-landscape-btn{margin-top:.75rem;padding:.85rem 1.5rem;font-size:1rem;font-weight:700;color:#1c1a1c;background:#f6c453;border:none;border-radius:999px;cursor:pointer}</style><script>window.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='rotate-overlay';d.innerHTML='<div style="font-size:1.35rem;font-weight:700">กรุณาหมุนหน้าจอเป็นแนวนอน</div><div style="font-size:.95rem;opacity:.85">เกมนี้รองรับเฉพาะแนวนอนเท่านั้น (Landscape Only)</div><button id="force-landscape-btn" type="button">กดเพื่อเปิดแนวนอนเต็มจอ</button><div id="rotate-hint" style="font-size:.85rem;opacity:.75;max-width:22rem"></div>';document.body.appendChild(d);var sync=function(){document.body.classList.toggle('is-portrait',window.innerHeight>window.innerWidth);};sync();window.addEventListener('resize',sync);window.addEventListener('orientationchange',sync);document.getElementById('force-landscape-btn').addEventListener('click',async function(){var h=document.getElementById('rotate-hint');try{var e=document.documentElement;if(!document.fullscreenElement){if(e.requestFullscreen)await e.requestFullscreen();else if(e.webkitRequestFullscreen)await e.webkitRequestFullscreen();}if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');sync();if(window.innerHeight>window.innerWidth)h.textContent='เบราว์เซอร์นี้ไม่รองรับการหมุนจออัตโนมัติ กรุณาปลดล็อกการหมุนจอแล้วเอียงเครื่องเป็นแนวนอนครับ';}catch(_){h.textContent='กรุณาปลดล็อกการหมุนจอ (Auto-Rotate) แล้วเอียงมือถือเป็นแนวนอนครับ';}});});</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -179,60 +109,9 @@ body.is-portrait #status {
 			<div id="status-notice"></div>
 		</div>
 
-		<div id="rotate-overlay" aria-live="polite">
-			<div class="rotate-icon">📱</div>
-			<div style="font-size: 1.35rem; font-weight: 700;">กรุณาหมุนหน้าจอเป็นแนวนอน</div>
-			<div style="font-size: 0.95rem; opacity: 0.85;">เกมนี้รองรับเฉพาะแนวนอนเท่านั้น (Landscape Only)</div>
-			<button id="force-landscape-btn" type="button">กดเพื่อเปิดแนวนอนเต็มจอ</button>
-			<div id="rotate-hint"></div>
-		</div>
-
-		<script>
-(function () {
-	const hint = document.getElementById('rotate-hint');
-	const btn = document.getElementById('force-landscape-btn');
-
-	function syncOrientationClass() {
-		const isPortrait = window.innerHeight > window.innerWidth;
-		document.body.classList.toggle('is-portrait', isPortrait);
-	}
-	syncOrientationClass();
-	window.addEventListener('resize', syncOrientationClass);
-	window.addEventListener('orientationchange', syncOrientationClass);
-
-	async function enterLandscapeFullscreen() {
-		try {
-			const el = document.documentElement;
-			if (!document.fullscreenElement) {
-				if (el.requestFullscreen) {
-					await el.requestFullscreen();
-				} else if (el.webkitRequestFullscreen) {
-					await el.webkitRequestFullscreen();
-				}
-			}
-			if (screen.orientation && screen.orientation.lock) {
-				await screen.orientation.lock('landscape');
-			}
-			syncOrientationClass();
-			if (window.innerHeight > window.innerWidth && hint) {
-				hint.textContent = 'เบราว์เซอร์นี้ไม่รองรับการหมุนจออัตโนมัติ กรุณาปลดล็อกการหมุนจอแล้วเอียงเครื่องเป็นแนวนอนครับ';
-			}
-		} catch (err) {
-			if (hint) {
-				hint.textContent = 'กรุณาปลดล็อกการหมุนจอ (Auto-Rotate) แล้วเอียงมือถือเป็นแนวนอนครับ';
-			}
-		}
-	}
-
-	if (btn) {
-		btn.addEventListener('click', enterLandscapeFullscreen);
-	}
-}());
-		</script>
-
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":102402000,"index.wasm":39509339},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":102659184,"index.wasm":39509339},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
